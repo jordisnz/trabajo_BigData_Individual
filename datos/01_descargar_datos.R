@@ -1,19 +1,17 @@
 library(tidyverse)
-library(eurostat)
 
-df_search <- search_eurostat(pattern = "debt" , type= "all")
+url_ine_pob <- "https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/56945.csv"
 
-get_eurostat("gov_10dd_edpt1", time_format = "num") %>%
-  filter(str_length(geo) == 2 | geo %in% c("EU27_2020", "EA20")) %>%
-  label_eurostat(code = "geo") %>%
-  select(geo = geo_code,pais = geo,sector,unit,na_item,
-         year = TIME_PERIOD,valor = values) %>%
-  write_csv("./datos/eurostat_deuda.csv")
+read_csv2(url_ine_pob, na = "..") %>%
+  janitor::clean_names() %>%
+  mutate(year = as.numeric(str_extract(periodo, "\\d{4}")),
+         edad = parse_number(edad_simple)) %>%
+  filter(str_detect(periodo, "enero"), year >= 2002, sexo == "Total",
+         edad_simple == "Todas las edades" | (edad >= 65 & edad_simple != "85 y más años")) %>%
+  mutate(grupo = if_else(edad_simple == "Todas las edades", "pob_total", "pob_65")) %>%
+  group_by(provincias, year, grupo) %>%
+  summarise(poblacion = sum(total)) %>%
+  ungroup() %>%
+  pivot_wider(names_from = grupo, values_from = poblacion)%>%
+  write_csv("./datos/ine_poblacion.csv")
 
-get_eurostat_geospatial(resolution = "20", nuts_level = "0", year = 2024) %>%
-  select(geo,geometry) %>%
-  write_rds("./datos/geometrias_europa.rds")
-
-giscoR::gisco_get_countries(resolution = "20")%>%
-  select(geometry) %>%
-  write_rds("./datos/paises_fondo.rds")

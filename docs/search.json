@@ -2,78 +2,57 @@
   {
     "objectID": "trabajo.html#introducción",
     "href": "trabajo.html#introducción",
-    "title": "Evolución y Análisis Deuda Pública Europea",
+    "title": "La España vaciada y el envejecimiento",
     "section": "Introducción",
-    "text": "Introducción"
-  },
-  {
-    "objectID": "trabajo.html#las-preguntas",
-    "href": "trabajo.html#las-preguntas",
-    "title": "Evolución y Análisis Deuda Pública Europea",
-    "section": "Las preguntas",
-    "text": "Las preguntas"
+    "text": "Introducción\nEspaña es uno de los países más enevejecidos de Europa y, al mismo tiempo, uno de los que tiene la población más desigualmente repartida. Mientras Madrid, las ciudades costeras y las islas ganan cada vez más población, la maoría de las regiones del interior llevan mucho tiempo perdiendo habitantes.Esto se conoce como “la España vaciada”. Este fenómeno tiene su origen el el éxodo rural que se produjo en el siglo XX, pero hoy en dia sigue muy presente. Los jóvenes se mueven a los centros urbanos a estudiar y trabajar, mientras que en las zonas rurales se quedan sobretodo personas mayores y,por tanto, hay pocos nacimientos y la población disminuye.\nEsto se ha convertido en una de las mayores preocupaciones políticas en España, y durante este informe se analizará detalladamente cuáles són las regiones que más población han perdido y que más han envejecido desde los últimos 25 años.\nEl informe se estructurará entorno a 3 preguntas:\n\n¿Qué provincias han perdido más población?\n¿Dónde está más envejecida la población?\n¿Cómo se relaciona la despoblación y el envejecimiento?"
   },
   {
     "objectID": "trabajo.html#datos",
     "href": "trabajo.html#datos",
-    "title": "Evolución y Análisis Deuda Pública Europea",
+    "title": "La España vaciada y el envejecimiento",
     "section": "Datos",
-    "text": "Datos"
+    "text": "Datos\n\nLibrerías\nPara el análisis se han usado las siguientes librerías de R:\n\n\nCódigo\nlibrary(tidyverse)\nlibrary(sf)\nlibrary(gt)\nlibrary(gtExtras)\n\n\n\n\nDatasets\nTodos los datos proceden de INE, el Instituto Nacional de Estadística. Los datos se descargaron una sola vez y se guardaron en la carpeta “/datos” para que la web no dependa de la conexión con INE. Además, ya que el dataset base era muy pesado (+100mb), se ha realizado un filtrado inicial extenso seleccionando únicamente los datos que usaré en el desarrollo del informe.\n\n\nCódigo\nurl_ine_pob &lt;- \"https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/56945.csv\"\n\nread_csv2(url_ine_pob, na = \"..\") %&gt;%\n  janitor::clean_names() %&gt;%\n  mutate(year = as.numeric(str_extract(periodo, \"\\\\d{4}\")),\n         edad = parse_number(edad_simple)) %&gt;%\n  filter(str_detect(periodo, \"enero\"), year &gt;= 2002, sexo == \"Total\",\n         edad_simple == \"Todas las edades\" | (edad &gt;= 65 & edad_simple != \"85 y más años\")) %&gt;%\n  mutate(grupo = if_else(edad_simple == \"Todas las edades\", \"pob_total\", \"pob_65\")) %&gt;%\n  group_by(provincias, year, grupo) %&gt;%\n  summarise(poblacion = sum(total)) %&gt;%\n  ungroup() %&gt;%\n  pivot_wider(names_from = grupo, values_from = poblacion)%&gt;%\n  write_csv(\"./datos/ine_poblacion.csv\")"
   },
   {
-    "objectID": "trabajo.html#resultados",
-    "href": "trabajo.html#resultados",
-    "title": "Evolución y Análisis Deuda Pública Europea",
-    "section": "Resultados",
-    "text": "Resultados"
+    "objectID": "trabajo.html#qué-provincias-han-perdido-más-población",
+    "href": "trabajo.html#qué-provincias-han-perdido-más-población",
+    "title": "La España vaciada y el envejecimiento",
+    "section": "¿Qué provincias han perdido más población?",
+    "text": "¿Qué provincias han perdido más población?"
   },
   {
-    "objectID": "trabajo.html#gráfico",
-    "href": "trabajo.html#gráfico",
-    "title": "Evolución y Análisis Deuda Pública Europea",
-    "section": "Gráfico",
-    "text": "Gráfico"
+    "objectID": "trabajo.html#dónde-está-más-envejecida-la-población",
+    "href": "trabajo.html#dónde-está-más-envejecida-la-población",
+    "title": "La España vaciada y el envejecimiento",
+    "section": "¿Dónde está más envejecida la población?",
+    "text": "¿Dónde está más envejecida la población?"
   },
   {
-    "objectID": "trabajo.html#tabla",
-    "href": "trabajo.html#tabla",
-    "title": "Evolución y Análisis Deuda Pública Europea",
-    "section": "Tabla",
-    "text": "Tabla"
-  },
-  {
-    "objectID": "trabajo.html#interactivo",
-    "href": "trabajo.html#interactivo",
-    "title": "Evolución y Análisis Deuda Pública Europea",
-    "section": "Interactivo",
-    "text": "Interactivo"
-  },
-  {
-    "objectID": "trabajo.html#extra-tablas-gráficos-y-mapas-más-vistosos",
-    "href": "trabajo.html#extra-tablas-gráficos-y-mapas-más-vistosos",
-    "title": "Evolución y Análisis Deuda Pública Europea",
-    "section": "Extra: tablas, gráficos y mapas más vistosos",
-    "text": "Extra: tablas, gráficos y mapas más vistosos"
+    "objectID": "trabajo.html#cómo-se-relaciona-la-despoblación-y-el-envejecimiento",
+    "href": "trabajo.html#cómo-se-relaciona-la-despoblación-y-el-envejecimiento",
+    "title": "La España vaciada y el envejecimiento",
+    "section": "¿Cómo se relaciona la despoblación y el envejecimiento?",
+    "text": "¿Cómo se relaciona la despoblación y el envejecimiento?"
   },
   {
     "objectID": "trabajo.html#conclusiones",
     "href": "trabajo.html#conclusiones",
-    "title": "Evolución y Análisis Deuda Pública Europea",
+    "title": "La España vaciada y el envejecimiento",
     "section": "Conclusiones",
     "text": "Conclusiones"
   },
   {
     "objectID": "trabajo.html#bibliografía",
     "href": "trabajo.html#bibliografía",
-    "title": "Evolución y Análisis Deuda Pública Europea",
+    "title": "La España vaciada y el envejecimiento",
     "section": "Bibliografía",
     "text": "Bibliografía"
   },
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Evolución y Análisis Deuda Pública Europea",
+    "title": "La España vaciada y el envejecimiento",
     "section": "",
-    "text": "Hola, somos Jordi Sanz, Alejandro Giménez, Álvaro Fernández, y Joan Gironés\nEsta web sirve para presentar nuestro trabajo en equipo para la asignatura “Programación y manejo de datos en la era del Big Data”, optativa de GECO en la Facultad de Economía de la Universitat de València.\nLa web de la asignatura está aquí y los trabajos de nuestros compañeros de curso pueden verse aquí.\nNuestro trabajo lleva por título: “Evolución y Análisis Deuda Pública Europea”. El objetivo es analizar cómo ha evolucionado la deuda pública en los países europeos desde el año 2000, compararla entre países y con los criterios de Maastricht, y ver cómo se relaciona con la renta, el déficit y el crecimiento económico, con datos de Eurostat.\nEl trabajo puede verse aquí, y las slides aquí.\n\n\n\nReutilizaciónCC BY 4.0"
+    "text": "Hola soy Jordi Sanz.\nEsta web sirve para presentar mi trabajo individual para la asignatura “Programación y manejo de datos en la era del Big Data”, optativa de GECO en la Facultad de Economía de la Universitat de València.\nLa web de la asignatura está aquí y los trabajos de nuestros compañeros de curso pueden verse aquí.\nEste trabajo lleva por título: “La España vaciada y el envejecimiento”. El objetivo es analizar cómo ha cambiado la población de las provincias españolas desde el año 2000, identificar cuáles se están despoblando y envejeciendo más, y ver si la disminución de población y el envejecimiento se relacionan entre sí. Para ello se utilizarán datos del Padrón continuo del INE.\nEl trabajo puede verse aquí.\n\n\n\nReutilizaciónCC BY 4.0"
   }
 ]

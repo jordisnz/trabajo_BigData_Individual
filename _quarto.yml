@@ -8,28 +8,25 @@ project:
 
 #- BLOQUE 2: has de cambiar algunas cosas (busca CAMBIALO !!!) ----------------
 website:
-  title: "Evolución y Análisis Deuda Pública Europea"                                 #- CAMBIALO !!!
+  title: "La España vaciada y el envejecimiento"                                 #- CAMBIALO !!!
   navbar:
-    background: "#7A1F2B"
-    logo: imagenes/icono deuda bnn.png     #- el logo de la UV, a la izquierda de la barra (en blanco: lo hace plantilla.css)
+    background: "#1B3A5C"
+    logo: imagenes/logo despoblacion color.png  
     left:
       - icon: house-door
         href: index.html            #- index.html (y no .qmd): así sale solo la casita, sin texto
     right:
       - text: "Informe"
         href: trabajo.qmd
-      - text: "Presentación"              #- para el trabajo INDIVIDUAL: borra estas 3 líneas
-        href: slides.qmd
-        target: _blank
       - icon: github
         href: "https://github.com/jordisnz"               #- CAMBIALO !!!
       - icon: envelope
         href: "sanzgar8@alumni.uv.es"               #- CAMBIALO !!!
   page-footer:
-    left: "© 2026 Jordi Sanz, Alejandro Giménez, Álvaro Fernández y Joan Gironés"  #- CAMBIALO !!! vuestros nombres
+    left: "© 2026 Jordi Sanz"  #- CAMBIALO !!! vuestros nombres
     center: "Hecho con [Quarto](https://quarto.org)"
     right: "[Web de la asignatura](https://perezp44.github.io/intro-ds-26-27-web/)"
-    background: "#7A1F2B"
+    background: "#1B3A5C"
   #favicon: imagenes/favicon.jpeg  #- el icono de la pestaña del navegador
 
 

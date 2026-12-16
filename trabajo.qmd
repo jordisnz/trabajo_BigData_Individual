@@ -1,17 +1,11 @@
 ---
-title: "Evolución y Análisis Deuda Pública Europea"   #- CAMBIALO !!!
+title: "La España vaciada y el envejecimiento"   #- CAMBIALO !!!
 description: |
-  Análisis temporal de la deuda pública de los paises europeos relacionando dicha variable con la renta y el crecimiento económico
+  Análisis de la población por provincias y relación entre disminución de habitantes y enevejecimiento. 
 author:                                       #- CAMBIALO !!! vuestros nombres (individual: solo el tuyo)
   - name: Jordi Sanz Garcia
     affiliation: Universitat de València
-  - name: Alejandro Giménez Llopis
-    affiliation: Universitat de València
-  - name: Álvaro Fernádez Ibáñez
-    affiliation: Universitat de València
-  - name: Joan Gironés Barberá
-    affiliation: Universitat de València
-date: 2026-12-04                              #- CAMBIALO !!! (formato YYYY-MM-DD)
+date: 2026-12-14                              #- CAMBIALO !!! (formato YYYY-MM-DD)
 title-block-banner: true                      #- {true, false}
 toc-location: left                            #- el índice a la izquierda {left, right}
 ---
@@ -25,37 +19,70 @@ toc-location: left                            #- el índice a la izquierda {left
 
 ## Introducción
 
+España es uno de los países más enevejecidos de Europa y, al mismo tiempo, uno de los que tiene la población más desigualmente repartida. Mientras Madrid, las ciudades costeras y las islas ganan cada vez más población, la maoría de las regiones del interior llevan mucho tiempo perdiendo habitantes.Esto se conoce como "la España vaciada".
+Este fenómeno tiene su origen el el éxodo rural que se produjo en el siglo XX, pero hoy en dia sigue muy presente. Los jóvenes se mueven a los centros urbanos a estudiar y trabajar, mientras que en las zonas rurales se quedan sobretodo personas mayores y,por tanto, hay pocos nacimientos y la población disminuye.
 
+Esto se ha convertido en una de las mayores preocupaciones políticas en España, y durante este informe se analizará detalladamente cuáles són las regiones que más población han perdido y que más han envejecido desde los últimos 25 años.
 
+El informe se estructurará entorno a 3 preguntas:
 
-## Las preguntas
-
+1. ¿Qué provincias han perdido más población?
+2. ¿Dónde está más envejecida la población?
+3. ¿Cómo se relaciona la despoblación y el envejecimiento?
 
 
 ## Datos
 
+### Librerías
+
+Para el análisis se han usado las siguientes librerías de R:
+
+```{r}
+#| label: librerias
+
+library(tidyverse)
+library(sf)
+library(gt)
+library(gtExtras)
+```
+
+### Datasets
+
+Todos los datos proceden de [INE](https://www.ine.es/), el Instituto Nacional de Estadística. Los datos se descargaron una sola vez y se guardaron en la carpeta "/datos" para que la web no dependa de la conexión con INE.
+Además, ya que el dataset base era muy pesado (+100mb), he realizado un filtrado inicial extenso seleccionando únicamente los datos que usaré en el desarrollo del informe.
+
+```{r}
+#| label: datasets
+#| eval: false
+
+url_ine_pob <- "https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/56945.csv"
+
+read_csv2(url_ine_pob, na = "..") %>%
+  janitor::clean_names() %>%
+  mutate(year = as.numeric(str_extract(periodo, "\\d{4}")),
+         edad = parse_number(edad_simple)) %>%
+  filter(str_detect(periodo, "enero"), year >= 2002, sexo == "Total",
+         edad_simple == "Todas las edades" | (edad >= 65 & edad_simple != "85 y más años")) %>%
+  mutate(grupo = if_else(edad_simple == "Todas las edades", "pob_total", "pob_65")) %>%
+  group_by(provincias, year, grupo) %>%
+  summarise(poblacion = sum(total)) %>%
+  ungroup() %>%
+  pivot_wider(names_from = grupo, values_from = poblacion)%>%
+  write_csv("./datos/ine_poblacion.csv")
+
+```
+## ¿Qué provincias han perdido más población?
 
 
 
-## Resultados
+## ¿Dónde está más envejecida la población?
 
 
 
-
-## Gráfico
-
-
-
-## Tabla
+## ¿Cómo se relaciona la despoblación y el envejecimiento?
 
 
 
-
-## Interactivo
-
-
-
-## Extra: tablas, gráficos y mapas más vistosos
 
 
 

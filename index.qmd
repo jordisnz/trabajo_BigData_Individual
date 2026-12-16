@@ -1,8 +1,8 @@
 ---
-title: "Evolución y Análisis Deuda Pública Europea"   #- CAMBIALO !!! vuestros nombres (individual: el tuyo)
+title: "La España vaciada y el envejecimiento"   #- CAMBIALO !!! vuestros nombres (individual: el tuyo)
 image: imagenes/nuevo_logo_uv.svg         #- CAMBIALO !!! poned una foto vuestra
 about:
-  template: marquee              #- {jolla, trestles, solana, marquee, broadside}
+  template: jolla              #- {jolla, trestles, solana, marquee, broadside}
   image-shape: rectangle          #- {rectangle, rounded, round}
   image-width: 70%
   links:
@@ -16,14 +16,14 @@ toc: false
 code-tools: false
 ---
 
-Hola, somos Jordi Sanz, Alejandro Giménez, Álvaro Fernández, y Joan Gironés
+Hola soy Jordi Sanz.
 
-Esta web sirve para presentar nuestro trabajo en equipo para la asignatura "Programación y manejo de datos en la era del Big Data", optativa de GECO en la Facultad de Economía de la Universitat de València.
+Esta web sirve para presentar mi trabajo individual para la asignatura "Programación y manejo de datos en la era del Big Data", optativa de GECO en la Facultad de Economía de la Universitat de València.
 
 La web de la asignatura está [aquí](https://perezp44.github.io/intro-ds-26-27-web/) y los trabajos de nuestros compañeros de curso pueden verse [aquí](https://perezp44.github.io/intro-ds-26-27-web/05-trabajos-estudiantes.html).
 
-Nuestro trabajo lleva por título: "Evolución y Análisis Deuda Pública Europea". El objetivo es analizar cómo ha evolucionado la deuda pública en los países europeos desde el año 2000, compararla entre países y con los criterios de Maastricht, y ver cómo se relaciona con la renta, el déficit y el crecimiento económico, con datos de Eurostat. 
+Este trabajo lleva por título: "La España vaciada y el envejecimiento". El objetivo es analizar cómo ha cambiado la población de las provincias españolas desde el año 2000, identificar cuáles se están despoblando y envejeciendo más, y ver si la disminución de población y el envejecimiento se relacionan entre sí. Para ello se utilizarán datos del Padrón continuo del INE.
 
-El trabajo puede verse [aquí](trabajo.qmd), y las slides [aquí](slides.qmd){target="_blank"}.
+El trabajo puede verse [aquí](trabajo.qmd){target="_blank"}.
 
 <!-- para el trabajo INDIVIDUAL: cambia el texto (soy, mi trabajo ...) y quita el link a las slides -->
