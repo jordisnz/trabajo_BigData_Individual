@@ -1,11 +1,11 @@
 ---
 title: "La España vaciada y el envejecimiento"   #- CAMBIALO !!!
 description: |
-  Análisis de la población por provincias y relación entre disminución de habitantes y enevejecimiento. 
+  Análisis de la población por provincias y relación entre disminución de habitantes y envejecimiento. 
 author:                                       #- CAMBIALO !!! vuestros nombres (individual: solo el tuyo)
   - name: Jordi Sanz Garcia
     affiliation: Universitat de València
-date: 2026-12-14                              #- CAMBIALO !!! (formato YYYY-MM-DD)
+date: 2026-12-21                              #- CAMBIALO !!! (formato YYYY-MM-DD)
 title-block-banner: true                      #- {true, false}
 toc-location: left                            #- el índice a la izquierda {left, right}
 ---
@@ -15,20 +15,21 @@ toc-location: left                            #- el índice a la izquierda {left
 
 ## Resumen
 
+Este informe analiza la evolución de la población de las 50 provincias españolas y de Ceuta y Melilla entre 2002 y 2026, con datos de la Estadística Continua de Población del INE. Los resultados muestran que solo 10 provincias han perdido habitantes, casi todas en el noroeste y el interior peninsular, mientras que Madrid, el litoral mediterráneo y los archipiélagos concentran el crecimiento. Las provincias que se vacían son también las más envejecidas: en Zamora u Orense casi uno de cada tres habitantes tiene 65 años o más. La correlación entre ambas variables es de -0,8, lo que indica que despoblación y envejecimiento son dos caras de la misma moneda.
 
 
 ## Introducción
 
-España es uno de los países más enevejecidos de Europa y, al mismo tiempo, uno de los que tiene la población más desigualmente repartida. Mientras Madrid, las ciudades costeras y las islas ganan cada vez más población, la maoría de las regiones del interior llevan mucho tiempo perdiendo habitantes.Esto se conoce como "la España vaciada".
-Este fenómeno tiene su origen el el éxodo rural que se produjo en el siglo XX, pero hoy en dia sigue muy presente. Los jóvenes se mueven a los centros urbanos a estudiar y trabajar, mientras que en las zonas rurales se quedan sobretodo personas mayores y,por tanto, hay pocos nacimientos y la población disminuye.
+España es uno de los países más envejecidos de Europa y uno de los que tiene la población más desigualmente repartida. Mientras Madrid, las ciudades costeras y las islas ganan cada vez más población, la mayoría de las regiones del interior llevan mucho tiempo perdiendo habitantes.Esto se conoce como "la España vaciada".
+Este fenómeno tiene su origen en el éxodo rural que se produjo en el siglo XX, pero hoy en dia sigue muy presente. Los jóvenes se mueven a los centros urbanos a estudiar y trabajar, mientras que en las zonas rurales se quedan sobretodo personas mayores y,por tanto, hay pocos nacimientos y la población disminuye.
 
-Esto se ha convertido en una de las mayores preocupaciones políticas en España, y durante este informe se analizará detalladamente cuáles són las regiones que más población han perdido y que más han envejecido desde los últimos 25 años.
+Esto se ha convertido en una de las mayores preocupaciones políticas en España, y durante este informe se analizará detalladamente cuáles son las regiones que más población han perdido y que más han envejecido desde los últimos 25 años.
 
-El informe se estructurará entorno a 3 preguntas:
+El informe se estructurará en torno a 3 preguntas:
 
 1. ¿Qué provincias han perdido más población?
 2. ¿Dónde está más envejecida la población?
-3. ¿Cómo se relaciona la despoblación y el envejecimiento?
+3. ¿Cómo se relacionan la despoblación y el envejecimiento?
 
 
 ## Datos
@@ -44,6 +45,9 @@ library(tidyverse)
 library(sf)
 library(gt)
 library(gtExtras)
+library(tmap)
+library(mapSpain)
+library(ggtext)
 ```
 
 ### Datasets
@@ -70,31 +74,225 @@ read_csv2(url_ine_pob, na = "..") %>%
   pivot_wider(names_from = grupo, values_from = poblacion)%>%
   write_csv("./datos/ine_poblacion.csv")
 
+esp_get_prov(moveCAN = FALSE, epsg = 4326) %>%
+  select(cpro, geometry) %>%
+  write_rds("./datos/geometrias_provincias.rds")
+
 ```
+
 ## ¿Qué provincias han perdido más población?
 
+```{r}
+#| label: df_setup
+df <- read_csv("./datos/ine_poblacion.csv")
+geom_es <- read_rds("./datos/geometrias_provincias.rds")
 
+df <- df %>%
+  mutate(cpro = str_extract(provincias, "^[0-9]{2}")) %>%
+  mutate(provincias = str_remove(provincias, "^[0-9]{2} "))
+           
+nombres_prov <- esp_codelist %>%
+  distinct(cpro, prov.shortname.es)
+
+df <- df %>%
+  left_join(nombres_prov, by = "cpro")
+
+df <- df %>%
+  mutate(provincias = if_else(is.na(cpro), "España", prov.shortname.es)) %>%
+  select(-prov.shortname.es)
+
+```
+
+```{r}
+#| label: mapa
+
+df_map <- df %>%
+  filter(year %in% c(2002,2026)) %>%
+  select( -pob_65 ) %>%
+  pivot_wider(names_from = year, values_from = pob_total,
+              names_prefix = "pob_") %>%
+  mutate(variacion = (pob_2026 / pob_2002 - 1) *100)
+
+df_map2 <- left_join(geom_es,df_map,by = "cpro")  
+
+tmap_mode("view")
+
+tm_shape(df_map2) +
+  tm_polygons(fill = "variacion",
+              fill.scale = tm_scale_intervals(
+                breaks = c(-20, -10, 0, 10, 20, 40,60),
+                values = "brewer.rd_bu",
+              labels = c("-20 a -10 %", "-10 a 0 %", "0 a 10 %",
+                         "10 a 20 %", "20 a 40 %", "40 a 60 %")),
+              fill.legend = tm_legend(title = "Variación (%)"),
+              col = "white", lwd = 0.5,
+              id = "provincias",                                        
+              popup = tm_popup(vars = c("Variación" = "variacion"),
+                               format = tm_label_format(digits = 1, suffix = " %")))+
+                tm_title("Variación de la población por provincia, 2002-2026") +
+                tm_credits("Fuente: INE (Estadística Continua de Población)")
+
+```
+
+El mapa muestra con claridad la división territorial de España. De las 52 provincias, solo `r sum(df_map$variacion < 0)` tenían en 2026 menos habitantes que en 2002, y todas salvo Jaén se sitúan en el oeste y el noroeste peninsular. Zamora es el caso más extremo, con una caída del `r df_map %>% filter(provincias == "Zamora") %>% pull(variacion) %>% round(1)` %, seguida de Orense (`r df_map %>% filter(provincias == "Orense") %>% pull(variacion) %>% round(1)` %), Lugo (`r df_map %>% filter(provincias == "Lugo") %>% pull(variacion) %>% round(1)` %), Palencia (`r df_map %>% filter(provincias == "Palencia") %>% pull(variacion) %>% round(1)` %) y León (`r df_map %>% filter(provincias == "León") %>% pull(variacion) %>% round(1)` %). Seguidamente se encuentran Salamanca, Jaén, Asturias, Cáceres y Ávila, con pérdidas menores.
+
+Por otro lado, el crecimiento se concentra en tres zonas: Madrid y las provincias de su entorno, como Guadalajara y Toledo, que se benefician de la expansión de la capital; la costa mediterránea; y los dos archipiélagos. Guadalajara es la provincia que más crece, con un aumento del 66 %.
+
+Además, muchas provincias del interior aparecen con un crecimiento muy ligero, muy por debajo del conjunto del país. Aunque no pierdan habitantes, se quedan atrás, y es probable que ese pequeño aumento se concentre en las capitales de provincia mientras los municipios rurales siguen vaciándose.
 
 ## ¿Dónde está más envejecida la población?
 
+```{r}
+#| label: graf_env
+#| fig-height: 9
+#| fig-width: 8
 
+df_env <- df %>%
+  filter(year %in% c(2002,2026)) %>%
+  mutate(tasa_env = pob_65 /pob_total * 100) %>%
+  select(provincias,year,tasa_env) %>%
+  pivot_wider(names_from = year, values_from = tasa_env, names_prefix = "tasa_env_")
+
+env_esp <- df_env %>%
+  filter(provincias == "España")
+
+media_esp <- env_esp$tasa_env_2026
+
+df_env <- df_env %>%
+  filter(provincias != "España")%>%
+  mutate(provincias = fct_reorder(provincias, tasa_env_2026))
+
+
+df_env%>%
+  ggplot(aes(y = provincias)) +
+  geom_segment(aes(x = tasa_env_2002,xend = tasa_env_2026, yend = provincias),color = "grey75",linewidth = 1) +
+  geom_vline(xintercept = media_esp,color ="#b2182b",linetype = "dashed") +
+  geom_point(aes(x = tasa_env_2002, color = "2002"), size = 1.5) +
+  geom_point(aes(x = tasa_env_2026, color = "2026"), size = 1.5) +
+  scale_color_manual(values = c("2002" = "#a8d1e6", "2026" = "#1B3A5C"),
+                     name = NULL) +
+  scale_x_continuous(labels = ~ paste0(.x, " %")) +
+  annotate("text", x = media_esp, y = 49, label = "España: 21,04%",
+           color = "#b2182b",angle = 90,
+           vjust = -0.5, size= 3) +
+  labs(title = "El norte y el interior son los más envejecidos",
+       subtitle = "% de población de 65 años o más en
+     <span style='color:#a8d1e6;'>**2002**</span> y
+     <span style='color:#1B3A5C;'>**2026**</span>",
+       caption = "Fuente: INE (Estadística Continua de Población)",
+       y= NULL,
+       x= NULL) +
+  theme_minimal() +
+  theme(plot.title = element_text(face = "bold"),
+        plot.subtitle = ggtext::element_markdown(),
+        legend.position = "none",
+        axis.text.y = element_text(size = 8))
+
+```
+
+El gráfico confirma que el envejecimiento es generalizado: en 2026, el `r round(media_esp)` % de la población española tiene 65 años o más, y casi todas las provincias están más envejecidas que en 2002. Las más envejecidas son las del noroeste: Zamora (32,9 %), Orense (32,3 %), Lugo (30,4 %) y León (29,8 %), seguidas de Salamanca, Asturias y Palencia, todas cerca del 29 %. En ellas, prácticamente uno de cada tres habitantes es mayor de 65 años.
+
+En el extremo contrario están Ceuta y Melilla, por debajo del 15 %, y provincias como Almería, Baleares, Guadalajara y Murcia, con poblaciones más jóvenes.
+
+La longitud de las líneas permite ver además la velocidad del cambio. Algunas provincias que en 2002 eran relativamente jóvenes han envejecido muy rápido, como Valladolid, Álava, Pontevedra o Guipúzcoa, con aumentos de entre 6 y 8 puntos porcentuales. En cambio, un pequeño grupo de provincias del interior, como Soria, Teruel, Cuenca o Huesca, tiene hoy un porcentaje de mayores algo inferior al de 2002. Esto no significa que hayan rejuvenecido de verdad: partían de niveles muy altos, y la desaparición de las generaciones más mayores, junto con la posible llegada de población inmigrante en edad de trabajar, ha reducido ligeramente su peso.
 
 ## ¿Cómo se relaciona la despoblación y el envejecimiento?
 
+```{r}
+#| label: graf_corr
+#| fig-height: 6
+#| fig-width: 9
+
+df_rel <- inner_join(df_map,df_env,by = "provincias")
+coef_corr <- cor(x = df_rel$variacion, y = df_rel$tasa_env_2026)
+
+df_etiquetas <- bind_rows(
+  df_rel %>% slice_max(tasa_env_2026, n = 4),
+  df_rel %>% slice_max(variacion, n = 3),
+  df_rel %>% slice_min(tasa_env_2026, n = 2)) %>%
+  distinct(provincias, .keep_all = TRUE)
 
 
+df_rel %>%
+  ggplot(aes(x = variacion, y = tasa_env_2026)) +
+  geom_point(aes(color=if_else(variacion < 0, "Pierde población", "Gana población")),size = 2.5) +
+  geom_smooth(method = "lm",color = "grey40" , linewidth = 0.8, se =FALSE) +
+  geom_vline(xintercept = 0,linetype = "dashed") +
+  scale_x_continuous(breaks = seq(-20, 60, by = 10),
+                     labels = ~ paste0(.x, " %")) +
+  scale_y_continuous(labels = ~ paste0(.x, " %")) +
+  scale_color_manual(values = c("Pierde población" = "#b2182b",
+                                "Gana población" = "#2166ac")) +
+  ggrepel::geom_text_repel(data = df_etiquetas,
+                           aes(label = provincias),
+                           size = 3, color = "grey20")+
+  labs(title = "Las provincias que más se vacían también son las más envejecidas",
+       subtitle = paste0("Correlación: ", round(coef_corr, 2)),
+       y= "% de población de 65 años o más",
+       x= "Variación poblacional 2002-2026",
+       color = NULL) +
+  theme_minimal() +
+  theme(plot.title = element_text(face = "bold"),
+        legend.position = "inside" , legend.position.inside = c(0.85, 0.85))
 
+```
+
+Este gráfico relaciona las dos variables anteriores y muestra una correlación negativa muy clara: cuanto más ha crecido poblacionalmente una provincia, menos envejecida está su población. La correlación es de `r round(coef_corr, 2)`, un valor bastante alto.
+
+Las provincias que pierden población, en rojo, se agrupan en la parte superior izquierda: Zamora, Orense, Lugo y León combinan la mayor pérdida de habitantes con los porcentajes de mayores más altos. En el extremo opuesto, Guadalajara y las provincias que más crecen tienen poblaciones mucho más jóvenes. Ceuta y Melilla quedan por debajo de la recta: son las menos envejecidas del país sin estar entre las que más crecen, debido probablemente a su mayor natalidad.
+
+La relación funciona en los dos sentidos. Cuando los jóvenes se marchan, aumenta el peso de los mayores, y una población envejecida tiene menos nacimientos y más defunciones, así que sigue perdiendo habitantes. Es un círculo que se refuerza a sí mismo y que explica por qué la despoblación es tan difícil de revertir..
 
 
 ## Conclusiones
+```{r}
+#| label: tabla_conclusion
 
+df_tabla <- df_rel %>%
+  mutate(cambio = tasa_env_2026 - tasa_env_2002) %>%
+  select(provincias, pob_2026, variacion, tasa_env_2002, tasa_env_2026, cambio) %>%
+  arrange(variacion)
+  
+df_tabla %>%
+  gt(locale = "es") %>%
+  tab_header(title = md("**Población y envejecimiento por provincia**")) %>%
+  cols_label(provincias = "Provincia",
+             pob_2026 = "Población 2026",
+             variacion = "Variación poblacional 2002-2026",
+             tasa_env_2002 = "2002",
+             tasa_env_2026 = "2026",
+             cambio = "Cambio (p.p.)") %>%
+  tab_spanner(label = "Población de 65 o más (%)",
+              columns = c(tasa_env_2002, tasa_env_2026, cambio)) %>%
+  fmt_number(columns = pob_2026, decimals = 0, sep_mark = ".") %>%
+  fmt_number(columns = variacion, decimals = 1, dec_mark = ",", pattern = "{x} %") %>%
+  fmt_number(columns = c(tasa_env_2002, tasa_env_2026, cambio),
+             decimals = 1, dec_mark = ",") %>%
+  data_color(columns = variacion,
+             palette = "RdBu", domain = c(-70, 70))%>%
+  data_color(columns = tasa_env_2026,
+             palette = c("white", "#1B3A5C")) %>%
+  tab_source_note("Fuente: INE (Estadística Continua de Población)") %>%
+  tab_options(column_labels.font.weight = "bold",heading.background.color = "#1B3A5C") %>%
+  opt_interactive(use_search = TRUE,
+                  use_sorting = TRUE,
+                  use_highlight = TRUE,
+                  use_compact_mode = TRUE,
+                  page_size_default = 10)
 
+```
+
+Los datos del INE muestran que, entre 2002 y 2026, la población española ha crecido de forma muy desigual:
+
+La pérdida de población está muy concentrada. Solo `r sum(df_map$variacion < 0)` provincias tienen hoy menos habitantes que en 2002, casi todas en Castilla y León, Galicia, Asturias y Extremadura.
+El envejecimiento es generalizado, pero mucho más intenso en el noroeste, donde casi un tercio de la población tiene 65 años o más.
+Ambos fenómenos van de la mano. Con una correlación de `r round(coef_corr, 2)`, las provincias que se vacían son también las más envejecidas.
+
+En definitiva, la España vaciada no es solo una España con menos habitantes, sino también una España más mayor. Mientras Madrid, el Mediterráneo y las islas siguen atrayendo población joven, el noroeste y el interior entran en un círculo de envejecimiento y despoblación difícil de romper, que plantea retos importantes para mantener servicios como la sanidad, la educación o el transporte en estos territorios.
 
 ## Bibliografía
 
-<!-- las referencias se escriben a mano: en el texto, (Autor, año), y aquí el listado, por orden alfabético -->
-
-
+- Instituto Nacional de Estadística (2026). [*Estadística Continua de Población. Población residente por fecha, sexo y edad (tabla 56945)*](https://www.ine.es/jaxiT3/Tabla.htm?t=56945).
 <br>
 
 

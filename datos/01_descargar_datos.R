@@ -1,4 +1,5 @@
 library(tidyverse)
+library(mapSpain)
 
 url_ine_pob <- "https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/56945.csv"
 
@@ -15,3 +16,6 @@ read_csv2(url_ine_pob, na = "..") %>%
   pivot_wider(names_from = grupo, values_from = poblacion)%>%
   write_csv("./datos/ine_poblacion.csv")
 
+esp_get_prov(moveCAN = FALSE, epsg = 4326) %>%
+  select(cpro, geometry) %>%
+  write_rds("./datos/geometrias_provincias.rds")

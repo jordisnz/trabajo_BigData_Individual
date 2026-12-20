@@ -8,7 +8,7 @@ La página web de la asignatura puede verse aquí: <https://perezp44.github.io/i
 
 <!-- CAMBIALO !!! En la línea de abajo HAS de SUSTITUIR "tu-usuario" por tu usuario de Github
 (y si es el trabajo individual, trabajo_BigData_equipo por trabajo_BigData) -->
-La versión provisional del trabajo puede visualizarse en: <>
+La versión provisional del trabajo puede visualizarse en: <https://jordisnz.github.io/Informe-Individual-ProgramacionBigData/>
 
 <!-- Abajo podéis escribir lo que queráis, igual un resumen del trabajo, o ..., o ...
 pero al menos tenéis que poner el título del trabajo y vuestros nombres -->
@@ -16,6 +16,6 @@ pero al menos tenéis que poner el título del trabajo y vuestros nombres -->
 <!-- CAMBIALO !!! -->
 El autor del trabajo es Jordi Sanz (sanzgar8@alumni.uv.es)
 
-El título del trabajo es ""
+El título del trabajo es La España vaciada y el envejecimiento"
 
-Resumen:
+Resumen: El objetivo es analizar cómo ha cambiado la población de las provincias españolas desde el año 2000, identificar cuáles se están despoblando y envejeciendo más, y ver si la disminución de población y el envejecimiento se relacionan entre sí. Para ello se utilizarán datos del Padrón continuo del INE.
