@@ -8,7 +8,7 @@ La página web de la asignatura puede verse aquí: <https://perezp44.github.io/i
 
 <!-- CAMBIALO !!! En la línea de abajo HAS de SUSTITUIR "tu-usuario" por tu usuario de Github
 (y si es el trabajo individual, trabajo_BigData_equipo por trabajo_BigData) -->
-La versión provisional del trabajo puede visualizarse en: <https://jordisnz.github.io/trabajo_BigData_Individual/>
+La versión final del trabajo puede visualizarse en: <https://jordisnz.github.io/trabajo_BigData_Individual/>
 
 <!-- Abajo podéis escribir lo que queráis, igual un resumen del trabajo, o ..., o ...
 pero al menos tenéis que poner el título del trabajo y vuestros nombres -->
