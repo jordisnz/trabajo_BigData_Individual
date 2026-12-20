@@ -22,7 +22,7 @@ Esta web sirve para presentar mi trabajo individual para la asignatura "Programa
 
 La web de la asignatura está [aquí](https://perezp44.github.io/intro-ds-26-27-web/) y los trabajos de nuestros compañeros de curso pueden verse [aquí](https://perezp44.github.io/intro-ds-26-27-web/05-trabajos-estudiantes.html).
 
-Este trabajo lleva por título: "La España vaciada y el envejecimiento". El objetivo es analizar cómo ha cambiado la población de las provincias españolas desde el año 2000, identificar cuáles se están despoblando y envejeciendo más, y ver si la disminución de población y el envejecimiento se relacionan entre sí. Para ello se utilizarán datos del Padrón continuo del INE.
+Este trabajo lleva por título: "La España vaciada y el envejecimiento". El objetivo es analizar cómo ha cambiado la población de las provincias españolas desde el año 2002, identificar cuáles se están despoblando y envejeciendo más, y ver si la disminución de población y el envejecimiento se relacionan entre sí. Para ello se utilizarán datos del Padrón continuo del INE.
 
 El trabajo puede verse [aquí](trabajo.qmd){target="_blank"}.
 
