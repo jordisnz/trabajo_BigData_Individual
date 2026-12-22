@@ -16,6 +16,6 @@ pero al menos tenéis que poner el título del trabajo y vuestros nombres -->
 <!-- CAMBIALO !!! -->
 El autor del trabajo es Jordi Sanz (sanzgar8@alumni.uv.es)
 
-El título del trabajo es La España vaciada y el envejecimiento"
+El título del trabajo es "La España vaciada y el envejecimiento"
 
 Resumen: El objetivo es analizar cómo ha cambiado la población de las provincias españolas desde el año 2000, identificar cuáles se están despoblando y envejeciendo más, y ver si la disminución de población y el envejecimiento se relacionan entre sí. Para ello se utilizarán datos del Padrón continuo del INE.
